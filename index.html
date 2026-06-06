@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>As-Built → Revit · Agentic System Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.3/mermaid.min.js"></script>
+<style>
+  :root{
+    --paper:#f4f1e9;
+    --paper-2:#efe9dc;
+    --ink:#16222e;
+    --ink-soft:#33424f;
+    --muted:#677583;
+    --blue:#1f4e79;
+    --blue-bright:#2f6fad;
+    --amber:#b46327;
+    --amber-soft:#c98a4b;
+    --teal:#0f6b5f;
+    --green:#3f7d40;
+    --red:#9e3b2f;
+    --line:rgba(31,78,121,.12);
+    --line-strong:rgba(22,34,46,.22);
+    --card:#fbf9f3;
+    --shadow:0 1px 0 rgba(22,34,46,.04), 0 18px 40px -28px rgba(22,34,46,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:26px 26px;
+    color:var(--ink);
+    font-family:'Newsreader', Georgia, serif;
+    font-size:18px;
+    line-height:1.66;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:0 24px 120px}
+  ::selection{background:rgba(180,99,39,.22)}
+
+  /* ---------- Title block ---------- */
+  header.sheet{
+    margin:40px 0 8px;
+    border:1.5px solid var(--ink);
+    background:var(--card);
+    box-shadow:var(--shadow);
+  }
+  .sheet-top{padding:38px 38px 30px;border-bottom:1.5px solid var(--ink);position:relative;overflow:hidden}
+  .sheet-top:before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(120% 120% at 88% -10%, rgba(47,111,173,.10), transparent 55%);
+    pointer-events:none;
+  }
+  .kicker{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--blue);margin:0 0 14px;font-weight:500;
+  }
+  h1{
+    font-family:'Big Shoulders Display',sans-serif;font-weight:800;
+    font-size:clamp(40px,7vw,76px);line-height:.94;letter-spacing:.005em;
+    margin:0;color:var(--ink);text-transform:uppercase;
+  }
+  h1 .b{color:var(--blue)}
+  .subtitle{font-size:20px;color:var(--ink-soft);max-width:62ch;margin:20px 0 0}
+  .titleblock{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;
+  }
+  .tb-cell{padding:14px 18px;border-right:1.5px solid var(--ink)}
+  .tb-cell:last-child{border-right:none}
+  .tb-cell .lbl{letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-size:10px}
+  .tb-cell .val{color:var(--ink);font-size:14px;margin-top:3px;font-weight:600}
+
+  /* ---------- TOC ---------- */
+  nav.toc{
+    margin:34px 0;padding:26px 30px;background:var(--card);
+    border:1px solid var(--line-strong);box-shadow:var(--shadow);
+  }
+  nav.toc h2{margin:0 0 16px}
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 34px}
+  .toc-grid a{
+    display:flex;gap:12px;align-items:baseline;text-decoration:none;color:var(--ink-soft);
+    padding:6px 0;border-bottom:1px dotted var(--line);font-size:16px;
+  }
+  .toc-grid a:hover{color:var(--blue)}
+  .toc-grid .n{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:13px;min-width:26px}
+
+  /* ---------- Sections ---------- */
+  section{margin:64px 0 0;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:8px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+  .sec-num{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;color:#fff;
+    background:var(--blue);padding:4px 10px;letter-spacing:.1em;align-self:center;
+  }
+  h2{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1;letter-spacing:.01em;margin:0;text-transform:uppercase;color:var(--ink)}
+  h3{font-family:'Big Shoulders Display',sans-serif;font-weight:600;font-size:24px;letter-spacing:.02em;text-transform:uppercase;color:var(--blue);margin:34px 0 6px}
+  h4{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:24px 0 4px;font-weight:600}
+  p{margin:12px 0}
+  a{color:var(--blue)}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.86em;background:var(--paper-2);padding:1px 6px;border-radius:3px;color:var(--amber)}
+  .lead{font-size:20px;color:var(--ink-soft)}
+
+  ul,ol{margin:12px 0;padding-left:22px}
+  li{margin:7px 0}
+  li::marker{color:var(--blue)}
+
+  /* callouts */
+  .note{
+    border-left:4px solid var(--amber);background:linear-gradient(90deg,rgba(180,99,39,.07),transparent);
+    padding:14px 20px;margin:20px 0;font-size:17px;
+  }
+  .note .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px;font-weight:600}
+  .keypt{border-left-color:var(--blue);background:linear-gradient(90deg,rgba(31,78,121,.08),transparent)}
+  .keypt .tag{color:var(--blue)}
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+  .card{background:var(--card);border:1px solid var(--line-strong);padding:18px 20px;box-shadow:var(--shadow)}
+  .card h4{margin-top:0}
+  .card p{font-size:16px;margin:6px 0 0}
+
+  /* tables */
+  .tablewrap{overflow-x:auto;margin:20px 0;border:1.5px solid var(--ink);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;background:var(--card);font-size:15.5px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td:first-child{font-weight:600;color:var(--ink)}
+  td code{white-space:nowrap}
+
+  /* diagrams */
+  figure{margin:26px 0;background:var(--card);border:1.5px solid var(--ink);box-shadow:var(--shadow);padding:8px}
+  figure .cap{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:10px 14px 4px;border-bottom:1px dashed var(--line);margin:-8px -8px 8px;background:var(--paper-2)}
+  figure .cap b{color:var(--blue)}
+  pre.mermaid{margin:0;text-align:center;background:transparent;overflow-x:auto;padding:14px 6px}
+
+  /* phase pills */
+  .phase{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--line-strong);border-radius:2px;color:var(--ink-soft);margin:0 6px 6px 0}
+  .phase.now{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+  hr{border:none;border-top:1.5px dashed var(--line-strong);margin:60px 0}
+  footer{margin-top:70px;padding-top:24px;border-top:2px solid var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  @media(max-width:720px){
+    body{font-size:17px}
+    .titleblock{grid-template-columns:1fr 1fr}
+    .tb-cell:nth-child(2){border-right:none}
+    .toc-grid,.cards{grid-template-columns:1fr}
+    .tb-cell{border-bottom:1px solid var(--ink)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="sheet">
+  <div class="sheet-top">
+    <p class="kicker">Agentic AI Systems · BIM Automation · Design Specification</p>
+    <h1>As-Built<span class="b">→</span>Revit<br>Agentic Pipeline</h1>
+    <p class="subtitle">A reference architecture for converting scanned as-built drawings into a validated Revit model with minimal human intervention — perception, planning, knowledge, tooling, execution, and a multi-agent control plane.</p>
+  </div>
+  <div class="titleblock">
+    <div class="tb-cell"><div class="lbl">Project</div><div class="val">DRAW-TO-BIM</div></div>
+    <div class="tb-cell"><div class="lbl">Sheet</div><div class="val">A-000 · Arch.</div></div>
+    <div class="tb-cell"><div class="lbl">Revision</div><div class="val">Rev 0 · Draft</div></div>
+    <div class="tb-cell"><div class="lbl">Scope</div><div class="val">System Design</div></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2 style="font-family:'Big Shoulders Display';font-size:22px;text-transform:uppercase;letter-spacing:.02em;">Contents</h2>
+  <div class="toc-grid">
+    <a href="#overview"><span class="n">00</span> Overview &amp; design stance</a>
+    <a href="#perception"><span class="n">01</span> Perception layer</a>
+    <a href="#planning"><span class="n">02</span> Planning layer</a>
+    <a href="#knowledge"><span class="n">03</span> Revit knowledge layer</a>
+    <a href="#tools"><span class="n">04</span> Tool layer</a>
+    <a href="#execution"><span class="n">05</span> Execution layer</a>
+    <a href="#multiagent"><span class="n">06</span> Multi-agent design</a>
+    <a href="#peas"><span class="n">07</span> PEAS analysis</a>
+    <a href="#classification"><span class="n">08</span> Agent classification</a>
+    <a href="#diagrams"><span class="n">09</span> Diagrams &amp; data flow</a>
+    <a href="#stack"><span class="n">10</span> Technology stack</a>
+    <a href="#risks"><span class="n">11</span> Risks &amp; limitations</a>
+    <a href="#mvp"><span class="n">12</span> MVP plan</a>
+    <a href="#production"><span class="n">13</span> Production architecture</a>
+  </div>
+</nav>
+
+<!-- 00 -->
+<section id="overview">
+  <div class="sec-head"><span class="sec-num">00</span><h2>Overview &amp; design stance</h2></div>
+  <p class="lead">The system turns a noisy, human-drawn document into a structurally valid BIM model. The core engineering insight that shapes every layer below: <strong>the LLM never owns coordinates — it owns sequence, classification, and judgment.</strong></p>
+  <p>Geometry (where a wall actually is) must come from deterministic extraction. Reasoning (what that line means, what order to build in, which family to use, whether the result is plausible) is where the agentic intelligence lives. Conflating the two — e.g. asking a vision model to "read off" wall lengths — is the single most common way these systems fail, because language models confidently fabricate exact numbers.</p>
+  <div class="note keypt"><span class="tag">Two parallel intake pipes</span>OCR reads <em>text</em> (room names, dimension strings, scale, title block). It does <em>not</em> produce wall geometry. Linework is recovered separately by vectorization / computer vision. These run in parallel and are fused into a single typed intermediate model.</div>
+  <p>The whole pipeline is organized around a shared, typed artifact — the <strong>Intermediate Building Model (IBM)</strong>, an IFC-flavored JSON document that every agent reads from and writes to. Perception fills it, planning orders it, execution realizes it in Revit, validation checks it back. This blackboard is what keeps a swarm of specialized agents coherent.</p>
+</section>
+
+<!-- 01 PERCEPTION -->
+<section id="perception">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Perception layer</h2></div>
+  <p>Goal: convert pixels and vectors into structured, confidence-tagged observations. The first decision is a triage classifier that routes each sheet by <strong>source type</strong> and <strong>view type</strong>, because the right extractor differs completely.</p>
+
+  <h3>Source triage</h3>
+  <div class="cards">
+    <div class="card"><h4>Vector PDF / DWG</h4><p>Geometry already exists as line, polyline and arc entities with real coordinates. Parse directly with <code>PyMuPDF</code> / <code>ezdxf</code> — no vision needed and accuracy is near-perfect. Always prefer this path when available.</p></div>
+    <div class="card"><h4>Raster scan / photo</h4><p>No geometry, only pixels. Requires vectorization + computer vision. This is the hard, error-prone path and where most uncertainty enters the system.</p></div>
+  </div>
+
+  <h3>Extraction tracks</h3>
+  <h4>Text · OCR</h4>
+  <p>Room names, dimension strings, scale notes, annotations, title-block metadata. Use a document-AI OCR engine (Azure Document Intelligence, Google Document AI, AWS Textract) for layout-aware extraction; <code>Tesseract</code> as an open fallback. A vision LLM (e.g. Claude with vision) is excellent as a second reader for messy hand-lettering and for associating a dimension string with the entity it annotates.</p>
+  <h4>Symbols · object detection</h4>
+  <p>Doors, windows, columns, fixtures, grid bubbles, section markers, north arrows. A detector (<code>YOLO</code> / <code>Detectron2</code>) fine-tuned on an architectural-symbol dataset, or a vision LLM for lower-volume classification. Output: typed bounding boxes with class + confidence.</p>
+  <h4>Linework &amp; geometry · vectorization</h4>
+  <p>For raster, recover edges with <code>OpenCV</code> (Canny + Hough / LSD line detection) or a dedicated raster-to-CAD tool, then cluster parallel line-pairs into wall centerlines. ML wall-segmentation models give cleaner results on standard plans. Output: centerlines with pixel endpoints, later scaled to real units.</p>
+  <h4>Scale resolution</h4>
+  <p>Two independent estimates that must agree: (a) the textual scale note / title-block scale, and (b) a measured pixel distance between two points whose real dimension is labeled. The ratio gives pixels-per-unit; disagreement between the two is a high-value uncertainty signal.</p>
+  <h4>View interpretation</h4>
+  <p>Floor plans yield the X-Y footprint; <strong>elevations and sections yield the Z dimension</strong> — floor-to-floor heights, sill/head heights, roof pitch — which plans cannot. These must be cross-registered so a window detected in plan inherits its sill height from the elevation.</p>
+
+  <h3>Handling uncertainty</h3>
+  <ul>
+    <li><strong>Carry confidence everywhere.</strong> Every observation in the IBM is tagged with a source and a confidence score; nothing is treated as ground truth downstream.</li>
+    <li><strong>Cross-validate independent channels.</strong> Measured geometry vs. labeled dimension; plan vs. elevation; symbol count vs. schedule/legend. Agreement raises confidence, conflict flags review.</li>
+    <li><strong>Abstain, don't guess.</strong> Below threshold, an element is marked <code>needs_review</code> and routed to a human queue rather than silently invented.</li>
+    <li><strong>Ensemble the readers.</strong> OCR engine + vision LLM voting on the same field reduces single-model error.</li>
+  </ul>
+  <div class="note"><span class="tag">Why this matters</span>An as-built feeds real construction and renovation decisions. A perception error that propagates unflagged into the Revit model is far more dangerous than one that's caught and queued. Optimize for <em>calibrated</em> confidence, not raw recall.</div>
+</section>
+
+<!-- 02 PLANNING -->
+<section id="planning">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Planning layer</h2></div>
+  <p>The planning agent consumes the fused IBM and emits an <strong>ordered, dependency-respecting build plan</strong>: a list of typed operations, each referencing geometry that already exists in the IBM (never numbers the LLM made up).</p>
+
+  <h3>The dependency graph is real</h3>
+  <p>Revit element creation is not arbitrary — it's a genuine DAG of hosting and reference constraints. This is the structure the planner reasons over:</p>
+  <ol>
+    <li><strong>Project &amp; units</strong> — must exist before any geometry; unit errors are catastrophic and propagate everywhere.</li>
+    <li><strong>Levels</strong> — vertical datums; almost everything is hosted to a level.</li>
+    <li><strong>Grids</strong> — reference framework for columns and coordination.</li>
+    <li><strong>Exterior walls → interior walls</strong> — the spatial shell.</li>
+    <li><strong>Doors &amp; windows</strong> — <em>hosted</em> in walls; cannot exist without their host.</li>
+    <li><strong>Floors, roofs, ceilings</strong> — bounded by walls and levels.</li>
+    <li><strong>Columns / structural</strong> — referenced to grids and levels.</li>
+    <li><strong>MEP / HVAC</strong> — last, once the architectural shell is stable.</li>
+  </ol>
+
+  <h3>How the LLM reasons about sequence</h3>
+  <p>The hard ordering is a <strong>topological sort</strong> of the dependency graph — that part is deterministic and should be computed in code, not "reasoned" by the model. The LLM earns its place on the <em>fuzzy</em> decisions the graph can't encode:</p>
+  <ul>
+    <li><strong>Host resolution</strong> — which specific wall instance hosts this door, given overlapping bounding boxes.</li>
+    <li><strong>Classification &amp; family mapping</strong> — is this double line an interior partition, a structural wall, or a fixed window? Which Revit family/type best matches?</li>
+    <li><strong>Ambiguity &amp; gap-filling</strong> — inferring an unlabeled room's likely use, reconciling a plan that disagrees with its elevation.</li>
+    <li><strong>Plan repair</strong> — when execution fails, re-sequencing or substituting an approach.</li>
+  </ul>
+  <p>A <strong>ReAct</strong> loop (reason → act → observe) suits this: the agent proposes an operation, a tool validates feasibility, the agent revises. Retrieval (next section) grounds each decision in real Revit constraints and standards so the plan is buildable, not just plausible.</p>
+  <div class="note keypt"><span class="tag">Division of labor</span>Code does the topological sort and dependency enforcement. The LLM does host resolution, classification, family selection, and repair. Geometry stays bound to extracted coordinates throughout.</div>
+</section>
+
+<!-- 03 KNOWLEDGE -->
+<section id="knowledge">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Revit knowledge layer</h2></div>
+  <p>The agents need to know how Revit thinks: the <strong>Category → Family → Type → Instance</strong> hierarchy, hosting rules, parameter schemas, level and workset concepts, project templates, and the BIM/firm standards a model must conform to. No single storage paradigm covers all of this well — the answer is a <strong>combination</strong>, each holding the kind of knowledge it's good at.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Approach</th><th>Holds</th><th>Why it fits</th></tr></thead>
+    <tbody>
+      <tr><td>Knowledge graph</td><td>Object hierarchy, hosting &amp; constraint relationships, category ontology</td><td>These are inherently relational ("a door <em>is hosted by</em> a wall", "a wall <em>is bounded by</em> levels"). A graph (Neo4j) makes dependency traversal and constraint lookup first-class.</td></tr>
+      <tr><td>Rules engine</td><td>Hard constraints &amp; validation invariants</td><td>Deterministic gatekeeping: units before geometry, no hosted element without a host, level required. Rules must be enforced reliably, not probabilistically — never delegate these to an LLM.</td></tr>
+      <tr><td>RAG / vector DB</td><td>Revit API docs, family catalogs, BIM standards, best-practice guides</td><td>Large, unstructured, fuzzy-queried documentary knowledge. Retrieval grounds the planner so it cites real API calls and real standards rather than hallucinating them.</td></tr>
+      <tr><td>Structured DB</td><td>Project state, available family/type catalog, run history</td><td>Exact lookups and the evolving model state. Authoritative answers to "which wall types are loaded?"</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Recommendation:</strong> graph + rules for the <em>skeleton</em> (relationships and invariants that must be exact), RAG + structured DB for the <em>flesh</em> (documentary grounding and live state). The rules engine is the safety floor; RAG is the knowledge ceiling.</p>
+</section>
+
+<!-- 04 TOOLS -->
+<section id="tools">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Tool layer</h2></div>
+  <p>Tools are callable functions the agents invoke; the planner emits a tool call, the tool returns a structured result, and the loop continues. The clean way to expose them — especially the Revit side — is the <strong>Model Context Protocol (MCP)</strong>, which standardizes how an LLM discovers and calls external capabilities, so adding a tool doesn't mean a bespoke integration each time.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Tool</th><th>Returns to the agent</th><th>Interaction</th></tr></thead>
+    <tbody>
+      <tr><td>OCR engine</td><td>Text fields + bounding boxes + confidence</td><td>Called by Perception agent; results written to IBM.</td></tr>
+      <tr><td>CV / detection model</td><td>Typed symbols + boxes + confidence</td><td>Called by Perception/Geometry agent; feeds element candidates.</td></tr>
+      <tr><td>Vectorizer</td><td>Centerlines / polylines from raster</td><td>Geometry agent; only on the raster path.</td></tr>
+      <tr><td>CAD / PDF parser</td><td>Native vector entities with coordinates</td><td>Geometry agent; preferred when source is vector.</td></tr>
+      <tr><td>Revit API (via MCP)</td><td>Element IDs, model state, success/error</td><td>Execution agent; runs <em>inside</em> Revit's process — you call the API, you don't drive the GUI.</td></tr>
+      <tr><td>Dynamo scripts</td><td>Bulk/parametric operation results</td><td>Execution agent; for repetitive graph-based ops the API call-by-call is clumsy at.</td></tr>
+      <tr><td>Geometry validator</td><td>Dimension deltas, overlap/gap reports</td><td>Validation agent; <code>Shapely</code> for 2-D checks, model queries for built state.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note"><span class="tag">Hard constraint</span>There is no official headless Revit. Tools that touch the model execute in-process via an add-in / <code>pyRevit</code> / a Revit-MCP server, with Revit running. Plan your infrastructure around that — it's the biggest deployment constraint in the whole system.</div>
+</section>
+
+<!-- 05 EXECUTION -->
+<section id="execution">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Execution layer</h2></div>
+  <p>The execution agent is a disciplined state machine that walks the plan one operation at a time, wrapping each in a Revit transaction so failures roll back cleanly rather than corrupting the model.</p>
+  <ol>
+    <li><strong>Receive plan</strong> — ordered operations with parameters bound to IBM geometry.</li>
+    <li><strong>Begin transaction</strong> — open a Revit transaction for the operation (or batched group).</li>
+    <li><strong>Call API</strong> — create the element (wall by curve, place hosted family, etc.).</li>
+    <li><strong>Read back state</strong> — query the created element; confirm it exists and is hosted correctly.</li>
+    <li><strong>Validate</strong> — compare as-built dimension vs. created dimension against tolerance; check no illegal overlap/gap.</li>
+    <li><strong>Branch:</strong> pass → commit &amp; advance · fail → roll back, diagnose, and either <em>retry</em> with an adjustment (e.g. nudge endpoint to snap to host) or <em>escalate</em> to the planner for re-sequencing, or to a human if unrecoverable.</li>
+  </ol>
+  <p>Retries are <strong>bounded and diagnostic</strong>, not blind — a failed door placement re-queries its host wall before retrying, and after N attempts it flags rather than loops. Idempotency keys prevent duplicate elements if a step re-runs. The full Revit execution workflow is diagrammed in <a href="#diagrams">§09</a>.</p>
+</section>
+
+<!-- 06 MULTIAGENT -->
+<section id="multiagent">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Multi-agent design</h2></div>
+  <p>Should this be one capable agent with many tools, or a society of specialists? <strong>Specialize</strong> — the sub-tasks span genuinely different skill domains (vision, geometry, architectural judgment, sequencing, code execution, QA), several are parallelizable (perception runs per-sheet concurrently), and isolation makes each agent independently testable and replaceable. The cost is coordination overhead, which a supervisor pattern contains.</p>
+  <div class="cards">
+    <div class="card"><h4>Orchestrator / supervisor</h4><p>Owns the run lifecycle, dispatches work, mediates conflicts, decides when to escalate to a human. Not a worker — a conductor.</p></div>
+    <div class="card"><h4>OCR / Perception agent</h4><p>Drives OCR + detection tools; populates text, symbols, scale into the IBM with confidence.</p></div>
+    <div class="card"><h4>Geometry agent</h4><p>Vectorization / CAD parsing; produces scaled centerlines and the raw geometric skeleton.</p></div>
+    <div class="card"><h4>Architectural interpretation agent</h4><p>The semantic layer — turns lines + symbols into <em>meaning</em>: this is a load-bearing wall, that's an egress door. Maps to families.</p></div>
+    <div class="card"><h4>Planning agent</h4><p>Builds the dependency DAG, topo-sorts, emits the ordered build plan; repairs on failure.</p></div>
+    <div class="card"><h4>Revit / execution agent</h4><p>Calls the Revit API/Dynamo via MCP inside Revit; transactional creation and state read-back.</p></div>
+    <div class="card"><h4>Validation agent</h4><p>Independent QA — dimension tolerance, geometric validity, BIM-standard compliance; gates each commit.</p></div>
+  </div>
+  <h3>Communication</h3>
+  <p>Two complementary channels: a <strong>shared blackboard</strong> (the IBM + model state, the source of truth every agent reads/writes) and <strong>directed messages</strong> through the orchestrator (task assignments, results, escalations). The blackboard keeps agents loosely coupled — they coordinate through the evolving artifact rather than chatty point-to-point chatter. Frameworks like LangGraph, CrewAI or AutoGen provide the routing, retries and shared-state plumbing for this.</p>
+</section>
+
+<!-- 07 PEAS -->
+<section id="peas">
+  <div class="sec-head"><span class="sec-num">07</span><h2>PEAS analysis</h2></div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Element</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td>Performance</td><td>Modeling accuracy (elements correctly typed &amp; placed); dimensional accuracy (within tolerance band); BIM completeness (captured elements ÷ true elements); standards compliance; geometric validity (no illegal overlaps/gaps); execution speed; and — the metric that really governs trust — <strong>human-intervention rate</strong> (share of elements auto-completed without review).</td></tr>
+      <tr><td>Environment</td><td>Scanned as-built drawings (the perceived world); the running Revit/BIM environment (the acted-upon world); applicable BIM &amp; firm standards (the rule set). Characterized as: <em>partially observable</em> (drawings are incomplete/ambiguous), <em>sequential</em> (early errors compound), <em>semi-dynamic</em> (drawings static per run, Revit state changes only via the agent), <em>continuous</em> (geometry), and <em>mostly deterministic</em> at the actuator (API calls do what they say).</td></tr>
+      <tr><td>Actuators</td><td>Revit API commands (create/modify/host elements, transactions); Dynamo scripts; family loading; the human-escalation channel as a fallback actuator.</td></tr>
+      <tr><td>Sensors</td><td>OCR outputs; CV / image analysis; CAD/vector parse; Revit model-state queries (read-back after each action); validation/tolerance reports.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 08 CLASSIFICATION -->
+<section id="classification">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Agent classification</h2></div>
+  <p>This is not a reflex agent and shouldn't be built as one. The honest classification is a <strong>hybrid that is goal-based at its core, utility-driven in plan selection, model-based in its state-keeping, and learning over time.</strong></p>
+  <div class="cards">
+    <div class="card"><h4>Goal-based ✓ (core)</h4><p>The agent works toward an explicit goal — a faithful, valid BIM model — and plans sequences of actions to reach it. The whole planning layer is goal-directed search over a dependency graph.</p></div>
+    <div class="card"><h4>Model-based ✓</h4><p>It maintains internal world state: the partial IBM <em>and</em> the live Revit model state, read back after every action. It acts on its model of the world, not raw percepts.</p></div>
+    <div class="card"><h4>Utility-based ✓</h4><p>When several valid plans exist, it chooses by a utility function trading off accuracy, completeness, speed and intervention cost — e.g. accept a lower-confidence auto-placement vs. queue it for review.</p></div>
+    <div class="card"><h4>Learning ✓ (target state)</h4><p>Human corrections, validation outcomes and per-firm conventions feed back to improve symbol recognition, family mapping and plan quality. Production should close this loop; the MVP can defer it.</p></div>
+  </div>
+  <div class="note keypt"><span class="tag">Why not simpler</span>A simple or model-based <em>reflex</em> agent maps percepts to actions with no lookahead — it can't honor a build-order DAG or repair a failed plan. The task demands explicit goals and planning, which is the floor; utility and learning are what make it good rather than merely functional.</div>
+</section>
+
+<!-- 09 DIAGRAMS -->
+<section id="diagrams">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Diagrams &amp; data flow</h2></div>
+
+  <figure>
+    <div class="cap">Fig. 01 · <b>System architecture</b> — layered view</div>
+    <pre class="mermaid">
+flowchart TB
+    subgraph IN[" "]
+      direction LR
+      A1[Scanned PDF]:::src
+      A2[Image / Photo]:::src
+      A3[Vector PDF / DWG]:::src
+    end
+    IN --> P
+
+    subgraph P["PERCEPTION LAYER"]
+      direction LR
+      P1[OCR engine]:::perc
+      P2[CV / symbol detect]:::perc
+      P3[Vectorizer]:::perc
+      P4[CAD parser]:::perc
+    end
+
+    P --> IBM[("Intermediate Building Model\nconfidence-tagged JSON")]:::store
+
+    subgraph K["KNOWLEDGE LAYER"]
+      direction LR
+      K1[[Knowledge graph]]:::know
+      K2[[Rules engine]]:::know
+      K3[(RAG / vector DB)]:::know
+      K4[(Structured DB)]:::know
+    end
+
+    IBM --> PL[Planning agent\ndependency DAG → ordered plan]:::plan
+    K -.grounds.-> PL
+    PL --> EX[Execution agent\ntransactional Revit ops]:::exec
+    EX --> REV[(Autodesk Revit\nvia MCP / pyRevit)]:::revit
+    REV --> VAL[Validation agent\ntolerance + standards]:::val
+    VAL -- pass --> DONE([Validated BIM model]):::done
+    VAL -- fail --> PL
+
+    classDef src fill:#eef3f8,stroke:#1f4e79,color:#16222e;
+    classDef perc fill:#dceaf6,stroke:#1f4e79,color:#16222e;
+    classDef know fill:#dcefe9,stroke:#0f6b5f,color:#16222e;
+    classDef plan fill:#e7ecf1,stroke:#16222e,color:#16222e,stroke-width:2px;
+    classDef exec fill:#f6e6d6,stroke:#b46327,color:#16222e;
+    classDef revit fill:#f1ddc7,stroke:#b46327,color:#16222e;
+    classDef val fill:#e1efe0,stroke:#3f7d40,color:#16222e;
+    classDef store fill:#fbf9f3,stroke:#16222e,color:#16222e,stroke-width:2px;
+    classDef done fill:#3f7d40,stroke:#2c5a2d,color:#fff,stroke-width:2px;
+    </pre>
+  </figure>
+
+  <figure>
+    <div class="cap">Fig. 02 · <b>Agent interaction</b> — supervisor + specialists over a shared blackboard</div>
+    <pre class="mermaid">
+flowchart TB
+    ORC{{Orchestrator /\nsupervisor}}:::orc
+    BB[("Shared blackboard\nIBM + model state")]:::bb
+
+    ORC <--> OCRA[OCR / Perception]:::ag
+    ORC <--> GEO[Geometry]:::ag
+    ORC <--> ARC[Architectural\ninterpretation]:::ag
+    ORC <--> PLN[Planning]:::ag
+    ORC <--> RVT[Revit / execution]:::ag
+    ORC <--> QA[Validation]:::ag
+
+    OCRA <--> BB
+    GEO <--> BB
+    ARC <--> BB
+    PLN <--> BB
+    RVT <--> BB
+    QA <--> BB
+
+    ORC -. escalate .-> HUM([Human review queue]):::hum
+
+    classDef orc fill:#16222e,stroke:#16222e,color:#fff,stroke-width:2px;
+    classDef ag fill:#dceaf6,stroke:#1f4e79,color:#16222e;
+    classDef bb fill:#fbf9f3,stroke:#16222e,color:#16222e,stroke-width:2px;
+    classDef hum fill:#f6e6d6,stroke:#b46327,color:#16222e;
+    </pre>
+  </figure>
+
+  <figure>
+    <div class="cap">Fig. 03 · <b>Data flow</b> — pixels to validated model</div>
+    <pre class="mermaid">
+flowchart LR
+    D[As-built\ndrawing]:::a --> T{Source\ntriage}:::dec
+    T -- raster --> CV[Vectorize +\nOCR + detect]:::b
+    T -- vector --> PR[Parse entities\n+ OCR text]:::b
+    CV --> FU[Fuse +\nscale + confidence]:::c
+    PR --> FU
+    FU --> IBM[("IBM\nJSON")]:::store
+    IBM --> ORD[Topo-sort +\nLLM classify]:::d
+    ORD --> PLAN[Ordered\nbuild plan]:::d
+    PLAN --> RUN[Execute in\nRevit]:::e
+    RUN --> CHK{Validate vs\ndrawing}:::dec
+    CHK -- within tol --> NEXT[Commit +\nnext element]:::e
+    CHK -- out of tol --> FIX[Repair /\nescalate]:::f
+    FIX --> ORD
+    NEXT --> OUT([Validated\nBIM model]):::done
+
+    classDef a fill:#eef3f8,stroke:#1f4e79,color:#16222e;
+    classDef b fill:#dceaf6,stroke:#1f4e79,color:#16222e;
+    classDef c fill:#dcefe9,stroke:#0f6b5f,color:#16222e;
+    classDef d fill:#e7ecf1,stroke:#16222e,color:#16222e;
+    classDef e fill:#f6e6d6,stroke:#b46327,color:#16222e;
+    classDef f fill:#f3ddd7,stroke:#9e3b2f,color:#16222e;
+    classDef dec fill:#fbf9f3,stroke:#16222e,color:#16222e;
+    classDef store fill:#fbf9f3,stroke:#16222e,color:#16222e,stroke-width:2px;
+    classDef done fill:#3f7d40,stroke:#2c5a2d,color:#fff,stroke-width:2px;
+    </pre>
+  </figure>
+
+  <figure>
+    <div class="cap">Fig. 04 · <b>Revit execution workflow</b> — per-element transaction loop</div>
+    <pre class="mermaid">
+flowchart TB
+    S([Next operation\nfrom plan]):::st --> TX[Begin transaction]:::ex
+    TX --> CALL[Call Revit API /\nDynamo]:::ex
+    CALL --> RB[Read back\nelement state]:::ex
+    RB --> V{Dimension within\ntolerance &amp; valid?}:::dec
+    V -- yes --> CM[Commit transaction]:::ok
+    CM --> MORE{More\noperations?}:::dec
+    MORE -- yes --> S
+    MORE -- no --> DONE([Model complete]):::done
+    V -- no --> RBK[Roll back]:::bad
+    RBK --> DG{Recoverable?}:::dec
+    DG -- retry &lt; N --> ADJ[Adjust params\ne.g. snap to host]:::ex
+    ADJ --> TX
+    DG -- re-sequence --> ESC[Escalate to planner]:::bad
+    DG -- unrecoverable --> HUM([Flag for human]):::hum
+
+    classDef st fill:#eef3f8,stroke:#1f4e79,color:#16222e;
+    classDef ex fill:#f6e6d6,stroke:#b46327,color:#16222e;
+    classDef ok fill:#e1efe0,stroke:#3f7d40,color:#16222e;
+    classDef bad fill:#f3ddd7,stroke:#9e3b2f,color:#16222e;
+    classDef dec fill:#fbf9f3,stroke:#16222e,color:#16222e;
+    classDef done fill:#3f7d40,stroke:#2c5a2d,color:#fff,stroke-width:2px;
+    classDef hum fill:#f1ddc7,stroke:#b46327,color:#16222e;
+    </pre>
+  </figure>
+</section>
+
+<!-- 10 STACK -->
+<section id="stack">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Technology stack</h2></div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Layer</th><th>Recommended</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>OCR</td><td>Azure Document Intelligence / Google Document AI; Tesseract (OSS)</td><td>Layout-aware; vision LLM as second reader.</td></tr>
+      <tr><td>Symbol detection</td><td>YOLOv8 / Detectron2 fine-tuned; vision LLM for low volume</td><td>Needs an architectural-symbol training set.</td></tr>
+      <tr><td>Vectorization</td><td>OpenCV (Hough/LSD); raster-to-CAD tooling</td><td>Raster path only.</td></tr>
+      <tr><td>Vector / CAD parse</td><td>PyMuPDF, ezdxf</td><td>Preferred high-accuracy path.</td></tr>
+      <tr><td>Reasoning LLMs</td><td>Claude / GPT-class for planning &amp; interpretation</td><td>ReAct-style; never for coordinates.</td></tr>
+      <tr><td>Orchestration</td><td>LangGraph / CrewAI / AutoGen</td><td>Shared state, routing, retries.</td></tr>
+      <tr><td>Knowledge</td><td>Neo4j (graph) · pgvector/Qdrant/Weaviate (RAG) · Postgres (state) · rules engine</td><td>Combination, per §03.</td></tr>
+      <tr><td>Revit interface</td><td>Revit-MCP server · pyRevit · Dynamo · C# add-in</td><td>Runs in-process; no headless Revit.</td></tr>
+      <tr><td>Validation</td><td>Shapely (2-D) · IFC validation · tolerance checks</td><td>Independent QA agent.</td></tr>
+      <tr><td>Infra</td><td>Queue (Celery/Redis) · review UI · object storage · audit log</td><td>Human-in-the-loop + versioning.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 11 RISKS -->
+<section id="risks">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Risks &amp; limitations</h2></div>
+  <ul>
+    <li><strong>As-built quality.</strong> Faded scans, hand markups, nonstandard and regionally varying symbols — the dominant source of error. The system is only as good as its worst sheets.</li>
+    <li><strong>Coordinate hallucination.</strong> If geometry ever flows from an LLM rather than extraction, numbers will be fabricated convincingly. The architecture forbids this by design — guard it in code review.</li>
+    <li><strong>Scale / unit errors.</strong> A single wrong scale factor corrupts the entire model silently. Always cross-validate scale; treat disagreement as a hard stop.</li>
+    <li><strong>No headless Revit.</strong> Execution requires Revit running with an in-process add-in/MCP server. This shapes — and constrains — the entire deployment topology and cost model.</li>
+    <li><strong>Hosting failures.</strong> Doors/windows placed before or away from a valid host wall fail; robust host resolution and retry are essential.</li>
+    <li><strong>Family availability &amp; hallucinated types.</strong> The planner may reference families not loaded in the template; validate against the actual catalog (structured DB).</li>
+    <li><strong>Z-information gaps.</strong> Plans alone can't give heights; without elevations/sections the model's vertical dimension is guessed. Flag, don't fabricate.</li>
+    <li><strong>Liability.</strong> As-builts inform real construction; an unflagged error carries real cost and risk. Human validation is a requirement, not a nicety — position the system as <em>acceleration with review</em>, not unattended automation.</li>
+    <li><strong>Cost &amp; latency.</strong> Many LLM + vision calls per sheet; batch, cache, and reserve the expensive models for genuinely fuzzy decisions.</li>
+  </ul>
+</section>
+
+<!-- 12 MVP -->
+<section id="mvp">
+  <div class="sec-head"><span class="sec-num">12</span><h2>MVP implementation plan</h2></div>
+  <p>Cut scope hard to prove the spine end-to-end before investing in the messy edges.</p>
+  <div>
+    <span class="phase now">In scope</span><span class="phase">Vector PDF only</span><span class="phase">Single floor plan</span><span class="phase">Architectural only</span><span class="phase">Levels · Grids · Walls · Doors · Windows</span>
+  </div>
+  <div>
+    <span class="phase">Deferred: raster/CV</span><span class="phase">Deferred: full multi-agent</span><span class="phase">Deferred: learning loop</span><span class="phase">Deferred: MEP/HVAC</span><span class="phase">Deferred: standards engine</span>
+  </div>
+  <h3>Minimal pipeline</h3>
+  <ol>
+    <li><strong>Parse</strong> a vector PDF with PyMuPDF → lines + text (skip the hard raster path entirely for now).</li>
+    <li><strong>Build the IBM</strong> — typed JSON of levels, grids, walls (real endpoints), openings, with confidence.</li>
+    <li><strong>Single planner</strong> — code does the topo-sort; one LLM call does classification + family mapping → ordered plan.</li>
+    <li><strong>Execute</strong> via pyRevit / a Revit-MCP server, one transaction per element with read-back.</li>
+    <li><strong>Validate</strong> dimensions against the parsed values; anything out of tolerance → a human review list.</li>
+  </ol>
+  <p>One orchestrating script and a handful of tools — <em>not</em> the full agent society yet. The goal is to validate the coordinate-discipline and dependency-ordering claims on real drawings.</p>
+</section>
+
+<!-- 13 PRODUCTION -->
+<section id="production">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Production-scale architecture</h2></div>
+  <ul>
+    <li><strong>Full specialist multi-agent</strong> under a supervisor, communicating via the blackboard (§06), on LangGraph/CrewAI/AutoGen.</li>
+    <li><strong>Raster support</strong> with a fine-tuned detection + segmentation stack and a labeled symbol dataset.</li>
+    <li><strong>Complete knowledge layer</strong> — knowledge graph + rules engine for constraints, RAG over API docs &amp; standards, structured DB for live state.</li>
+    <li><strong>Queue-based horizontal scaling</strong> with per-sheet parallel perception; Revit execution pooled across worker instances (each with Revit running).</li>
+    <li><strong>Human-in-the-loop dashboards</strong> — review queues, side-by-side drawing vs. model, one-click corrections that feed the learning loop.</li>
+    <li><strong>Multi-discipline</strong> — architectural shell first, then structural and MEP/HVAC as downstream discipline agents that fire once the shell is stable (a natural home for commissioning-style checks).</li>
+    <li><strong>Standards-compliance engine</strong> — naming, classification, firm templates enforced and reported.</li>
+    <li><strong>Audit, versioning &amp; provenance</strong> — every element traceable to the drawing region and confidence that produced it. Essential for liability and trust.</li>
+    <li><strong>Closed learning loop</strong> — corrections improve detection, family mapping and plan quality per-firm over time.</li>
+  </ul>
+  <div class="note keypt"><span class="tag">North star</span>Frame the product as <em>review-accelerated</em> conversion: the system does 80–90% of the mechanical modeling and surfaces the uncertain 10–20% for an expert to resolve fast. That's both the safest and the most sellable position.</div>
+</section>
+
+<footer>
+  <span>DRAW-TO-BIM · Agentic system design · Rev 0</span>
+  <span>The LLM owns sequence &amp; judgment — extraction owns geometry.</span>
+</footer>
+
+</div>
+<script>
+  mermaid.initialize({
+    startOnLoad:false,
+    theme:'base',
+    securityLevel:'loose',
+    flowchart:{useMaxWidth:true, htmlLabels:true, curve:'basis', nodeSpacing:42, rankSpacing:52},
+    themeVariables:{
+      fontFamily:"'IBM Plex Mono', monospace",
+      fontSize:'13px',
+      lineColor:'#33424f',
+      primaryColor:'#dceaf6',
+      primaryTextColor:'#16222e',
+      primaryBorderColor:'#1f4e79',
+      tertiaryColor:'#fbf9f3',
+      clusterBkg:'#efe9dc',
+      clusterBorder:'#16222e'
+    }
+  });
+  window.addEventListener('load', function(){
+    try { mermaid.run(); } catch(e){ console.error(e); }
+  });
+</script>
+</body>
+</html>
